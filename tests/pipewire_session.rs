@@ -119,13 +119,15 @@ impl Recorder {
                 .as_secs_f64()
                 * 1000.0
         ));
+        // The .raw extension selects raw PCM on older PipeWire versions too;
+        // the explicit --raw flag is unavailable in PipeWire 1.0.x.
         let child = Command::new("pw-record")
-            .args(["--raw", "--rate=16000", "--channels=1", "--format=s16"])
+            .args(["--rate=16000", "--channels=1", "--format=s16"])
             .arg("--target")
             .arg(NODE_NAME)
             .arg(&path)
             .stdout(Stdio::null())
-            .stderr(Stdio::null())
+            .stderr(Stdio::inherit())
             .spawn()
             .expect("pw-record");
         Self { child, path }
@@ -176,6 +178,9 @@ fn microphone_source_is_published_selected_and_consumed() {
 
     let mut recorder = Recorder::start();
     std::thread::sleep(Duration::from_millis(300));
+    if let Some(status) = recorder.child.try_wait().expect("check recorder startup") {
+        panic!("pw-record exited before recording: {status}");
+    }
     feed_realtime(&mut decoder, 50);
 
     let deadline = Instant::now() + Duration::from_secs(2);

@@ -26,9 +26,9 @@ jobs:
         run: cargo fmt --all -- --check
       - name: Build and run Rust tests
         run: cargo test --locked --all-targets -- --skip microphone_source_is_published_selected_and_consumed
-      - name: Test private PipeWire session
-        run: dbus-run-session -- cargo test --locked --test pipewire_session
       - name: Test legacy Python CLI
         run: python3 -m unittest discover -s tests -p 'test_*.py' -v
       - name: Build release binary
         run: cargo build --locked --release
+      - name: Test private PipeWire session
+        run: dbus-run-session -- cargo test --locked --test pipewire_session
