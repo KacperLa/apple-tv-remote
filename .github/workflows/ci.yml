@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rust:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install native dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pkg-config libclang-dev libopus-dev libpipewire-0.3-dev libspa-0.2-dev pipewire wireplumber dbus
+      - name: Select stable Rust
+        run: |
+          rustup toolchain install stable --profile minimal --component rustfmt
+          rustup default stable
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+      - name: Build and run Rust tests
+        run: cargo test --locked --all-targets -- --skip microphone_source_is_published_selected_and_consumed
+      - name: Test private PipeWire session
+        run: dbus-run-session -- cargo test --locked --test pipewire_session
+      - name: Test legacy Python CLI
+        run: python3 -m unittest discover -s tests -p 'test_*.py' -v
+      - name: Build release binary
+        run: cargo build --locked --release
