@@ -17,7 +17,11 @@ use apple_tv_remote::touch::MotionConfig;
 )]
 struct Args {
     /// Bluetooth address of the paired remote.
-    #[arg(long, value_name = "ADDRESS", required_unless_present = "inspect_capture")]
+    #[arg(
+        long,
+        value_name = "ADDRESS",
+        required_unless_present = "inspect_capture"
+    )]
     mac: Option<String>,
     /// HCI controller index.
     #[arg(long, default_value_t = 0)]
@@ -199,8 +203,9 @@ mod tests {
 
     #[test]
     fn inspecting_a_capture_does_not_require_a_remote_address() {
-        let args = Args::try_parse_from(["apple-tv-remote", "--inspect-capture", "capture.btsnoop"])
-            .expect("offline inspection parses without --mac");
+        let args =
+            Args::try_parse_from(["apple-tv-remote", "--inspect-capture", "capture.btsnoop"])
+                .expect("offline inspection parses without --mac");
         assert!(args.mac.is_none());
         assert_eq!(args.inspect_capture, Some(PathBuf::from("capture.btsnoop")));
     }
